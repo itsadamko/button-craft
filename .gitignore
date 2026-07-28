@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+
+.env*.local
+.vercel
+
+.DS_Store
+
+# local scratch, not part of the project
+materials/
+.claude/

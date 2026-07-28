@@ -1,0 +1,526 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Design tokens
+   ------------------------------------------------------------------ */
+:root {
+  --canvas: #09090b;
+  --canvas-deep: #030303;
+
+  /* the signature easing — everything expensive moves on this curve */
+  --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --accent: 139 130 255;
+  --accent-warm: 168 85 247;
+
+  /* cursor position inside the premium button (set from JS) */
+  --mx: 50%;
+  --my: 50%;
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html,
+body {
+  background: var(--canvas);
+  color: #fafafa;
+  font-family:
+    ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Segoe UI", Inter, system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv01", "cv11";
+}
+
+.font-mono-ui {
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+}
+
+/* ==================================================================
+   CANVAS — grid + radial light + noise
+   ================================================================== */
+.canvas-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(
+    ellipse 90% 70% at 50% 45%,
+    #000 0%,
+    transparent 78%
+  );
+  mask-image: radial-gradient(
+    ellipse 90% 70% at 50% 45%,
+    #000 0%,
+    transparent 78%
+  );
+}
+
+.canvas-light {
+  background:
+    radial-gradient(
+      ellipse 70% 50% at 72% 38%,
+      rgba(var(--accent) / 0.13),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 24% 55%,
+      rgba(255, 255, 255, 0.035),
+      transparent 60%
+    ),
+    radial-gradient(ellipse 120% 90% at 50% 120%, #000 20%, transparent 70%);
+}
+
+.canvas-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+}
+
+/* ==================================================================
+   TIER 1 — the $99 button. Deliberately default.
+   (no custom CSS on purpose — it's all stock Tailwind in the JSX)
+   ================================================================== */
+
+/* ==================================================================
+   TIER 2 — the $10k button.
+   ================================================================== */
+
+/* --- ambient aura sitting underneath the button ------------------- */
+.lux-aura {
+  position: absolute;
+  inset: -80% -24%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    50% 55% at 50% 50%,
+    rgba(var(--accent) / 0.75),
+    rgba(var(--accent-warm) / 0.34) 40%,
+    transparent 72%
+  );
+  filter: blur(44px);
+  opacity: 0.42;
+  transform: translate3d(0, 0, 0) scale(0.8);
+  transition:
+    opacity 0.75s var(--ease-lux),
+    transform 0.75s var(--ease-lux),
+    filter 0.75s var(--ease-lux);
+  will-change: transform, opacity;
+  pointer-events: none;
+  animation: lux-breathe 6.5s ease-in-out infinite;
+}
+
+.lux-stage:hover .lux-aura {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1.22);
+  filter: blur(52px);
+}
+
+@keyframes lux-breathe {
+  0%,
+  100% {
+    opacity: 0.36;
+  }
+  50% {
+    opacity: 0.54;
+  }
+}
+
+/* --- the contact shadow / floor reflection ------------------------ */
+.lux-floor {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -14px;
+  height: 22px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(var(--accent) / 0.55),
+    transparent 70%
+  );
+  filter: blur(12px);
+  opacity: 0.35;
+  transform: translate3d(0, 0, 0) scaleX(0.72);
+  transition:
+    opacity 0.7s var(--ease-lux),
+    transform 0.7s var(--ease-lux);
+  pointer-events: none;
+}
+
+.lux-stage:hover .lux-floor {
+  opacity: 0.85;
+  transform: translate3d(0, 0, 0) scaleX(1);
+}
+
+/* --- the button body ---------------------------------------------- */
+.lux-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 15px;
+  border: 0;
+  cursor: pointer;
+  padding: 15px 26px 15px 28px;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.035) 42%,
+      rgba(255, 255, 255, 0.015) 100%
+    ),
+    radial-gradient(
+      130% 130% at 50% -20%,
+      rgba(var(--accent) / 0.28),
+      transparent 58%
+    ),
+    #0c0c11;
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow:
+    /* top specular edge */ inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    /* bottom grounding */ inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    /* hairline border */ inset 0 0 0 1px rgba(255, 255, 255, 0.085),
+    /* tight contact shadow */ 0 1px 2px rgba(0, 0, 0, 0.6),
+    /* mid lift */ 0 10px 26px -10px rgba(0, 0, 0, 0.85),
+    /* coloured ambient occlusion */ 0 26px 52px -26px rgba(var(--accent) / 0.5);
+  transition:
+    box-shadow 0.7s var(--ease-lux),
+    background 0.7s var(--ease-lux);
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.lux-stage:hover .lux-btn {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 1px 2px rgba(0, 0, 0, 0.6),
+    0 18px 40px -12px rgba(0, 0, 0, 0.9),
+    0 34px 70px -30px rgba(var(--accent) / 0.85);
+}
+
+.lux-btn:active {
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 1px 1px rgba(0, 0, 0, 0.6),
+    0 6px 14px -8px rgba(0, 0, 0, 0.9),
+    0 16px 34px -22px rgba(var(--accent) / 0.6);
+  transition: box-shadow 0.12s var(--ease-out-soft);
+}
+
+.lux-btn:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 0 2px #09090b,
+    0 0 0 4px rgba(var(--accent) / 0.85),
+    0 26px 52px -26px rgba(var(--accent) / 0.6);
+}
+
+/* --- cursor-tracked spotlight ------------------------------------- */
+.lux-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    240px circle at var(--mx) var(--my),
+    rgba(var(--accent) / 0.42),
+    rgba(var(--accent) / 0.16) 34%,
+    transparent 64%
+  );
+  opacity: 0;
+  transition: opacity 0.55s var(--ease-lux);
+}
+
+.lux-stage:hover .lux-spotlight {
+  opacity: 1;
+}
+
+/* --- cursor-tracked border highlight (mask-composite hairline) ----- */
+.lux-edge {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    170px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.85),
+    rgba(var(--accent) / 0.4) 40%,
+    transparent 68%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-lux);
+}
+
+.lux-stage:hover .lux-edge {
+  opacity: 1;
+}
+
+/* --- specular sheen sweep ----------------------------------------- */
+.lux-sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 40%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.13) 45%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  transform: translate3d(-140%, 0, 0) skewX(-14deg);
+  transition: transform 1.05s var(--ease-lux);
+  will-change: transform;
+}
+
+.lux-stage:hover .lux-sheen {
+  transform: translate3d(420%, 0, 0) skewX(-14deg);
+}
+
+/* --- top hairline highlight, brightens on hover -------------------- */
+.lux-crest {
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 1px;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.75),
+    transparent
+  );
+  opacity: 0.35;
+  transition: opacity 0.6s var(--ease-lux);
+}
+
+.lux-stage:hover .lux-crest {
+  opacity: 1;
+}
+
+/* --- label + icon micro-interactions ------------------------------ */
+.lux-content {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lux-label {
+  display: inline-block;
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.011em;
+  color: rgba(255, 255, 255, 0.92);
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.65s var(--ease-lux),
+    color 0.65s var(--ease-lux);
+  will-change: transform;
+}
+
+.lux-stage:hover .lux-label {
+  transform: translate3d(0, -1px, 0);
+  color: #fff;
+}
+
+.lux-icon {
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.65s var(--ease-lux),
+    opacity 0.65s var(--ease-lux);
+  opacity: 0.7;
+  will-change: transform;
+}
+
+.lux-stage:hover .lux-icon {
+  transform: translate3d(3px, -3px, 0);
+  opacity: 1;
+}
+
+.lux-sparkle {
+  transition:
+    transform 0.75s var(--ease-lux),
+    opacity 0.6s var(--ease-lux);
+  opacity: 0.55;
+  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+}
+
+.lux-stage:hover .lux-sparkle {
+  opacity: 1;
+  transform: translate3d(0, -1px, 0) rotate(90deg) scale(1.12);
+}
+
+/* --- micro-badge inside the button -------------------------------- */
+.lux-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  margin-left: 2px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  transition:
+    background 0.6s var(--ease-lux),
+    color 0.6s var(--ease-lux),
+    box-shadow 0.6s var(--ease-lux);
+}
+
+.lux-stage:hover .lux-badge {
+  color: #fff;
+  background: rgba(var(--accent) / 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(var(--accent) / 0.45);
+}
+
+/* --- separator hairline inside the button ------------------------- */
+.lux-divider {
+  width: 1px;
+  height: 16px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(255, 255, 255, 0.16),
+    transparent
+  );
+}
+
+/* ==================================================================
+   Header badges
+   ================================================================== */
+.badge-basic {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+  color: #71717a;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.badge-lux {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.09),
+      rgba(255, 255, 255, 0.02)
+    ),
+    rgba(var(--accent) / 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(var(--accent) / 0.3),
+    0 0 26px -6px rgba(var(--accent) / 0.55);
+}
+
+.badge-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(var(--accent));
+  box-shadow: 0 0 10px 1px rgba(var(--accent) / 0.9);
+  animation: dot-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes dot-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ==================================================================
+   Panels
+   ================================================================== */
+.panel {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.022),
+    rgba(255, 255, 255, 0.006)
+  );
+}
+
+.panel-lux::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 23px;
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    rgba(var(--accent) / 0.5),
+    rgba(255, 255, 255, 0.06) 38%,
+    transparent 62%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lux-aura,
+  .badge-dot {
+    animation: none;
+  }
+}
