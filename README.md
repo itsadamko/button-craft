@@ -3,6 +3,9 @@
 The same button, twice. Left is roughly what a prompt hands you. Right is the same
 brief after an afternoon of sitting with it.
 
+**[Try it →](https://button-craft-two.vercel.app)** — the GIF doesn't do the
+cursor tracking justice, go hover the thing.
+
 ![preview](docs/preview.gif)
 
 ## Why
